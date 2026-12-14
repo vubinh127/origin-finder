@@ -313,7 +313,7 @@ function el(tag, attrs = {}, ...children) {
 function aiLevel(score, metaFlag) {
   if (metaFlag || score >= 0.7) return { color: 'red', label: 'Khả năng cao là AI' };
   if (score >= 0.3) return { color: 'amber', label: 'Không chắc chắn' };
-  return { color: 'green', label: 'Có vẻ là ảnh thật' };
+  return { color: 'green', label: 'Gk3 có vẻ là ảnh thật' };
 }
 
 function computeVerdict(data, meta) {
@@ -325,7 +325,7 @@ function computeVerdict(data, meta) {
 
   if (best?.platform === 'pinterest') {
     const who = best.pinner ? `${best.pinner.name || best.pinner.username} (@${best.pinner.username})` : 'một người dùng';
-    return { color: 'green', short: `Đã có trên Pinterest · @${best.pinner?.username || '?'}`, title: 'Ảnh này đã được đăng trên Pinterest', text: `Đăng bởi ${who}${best.date ? ` ngày ${formatDate(best.date)}` : ''}. Ảnh trên Pinterest có thể bị cắt khác khung nhưng là cùng một bức ảnh.` };
+    return { color: 'green', short: `Cười nổ lz ảnh có trên Pinterest · @${best.pinner?.username || '?'}`, title: 'Ảnh này đã được đăng trên Pinterest', text: `Đăng bởi ${who}${best.date ? ` ngày ${formatDate(best.date)}` : ''}. Ảnh trên Pinterest có thể bị cắt khác khung nhưng là cùng một bức ảnh.` };
   }
   if (best) {
     const groups = platformGroups(exact);
