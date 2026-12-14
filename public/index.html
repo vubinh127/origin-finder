@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="description" content="Tải ảnh lên để tìm nguồn gốc ảnh trên Internet và kiểm tra ảnh có do AI tạo hay không.">
+  <title>Truy Nguồn Ảnh</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔎</text></svg>">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>🔎 Truy Nguồn Ảnh</h1>
+    <p>Tìm ảnh gốc trên Internet và kiểm tra ảnh có do AI tạo không</p>
+  </header>
+
+  <main class="container">
+    <!-- Upload -->
+    <section id="upload-section" class="card upload-card">
+      <div id="dropzone" class="dropzone" tabindex="0" aria-label="Chọn hoặc kéo thả ảnh">
+        <div class="dz-icon" aria-hidden="true">🖼️</div>
+        <p class="dz-title">Chọn ảnh để kiểm tra</p>
+        <p class="dz-hint">Tối đa 5 ảnh mỗi lần · JPG, PNG, WEBP · dán (Ctrl+V) hoặc kéo thả</p>
+      </div>
+      <div class="btn-row">
+        <label class="btn btn-primary">
+          📷 Chụp ảnh
+          <input id="camera-input" type="file" accept="image/*" capture="environment" hidden>
+        </label>
+        <label class="btn btn-secondary">
+          🖼️ Thư viện
+          <input id="file-input" type="file" accept="image/*" multiple hidden>
+        </label>
+      </div>
+      <p class="privacy">Ảnh được lưu tạm 1 giờ trên ImgBB để tìm kiếm rồi tự xóa. Không tải ảnh nhạy cảm/riêng tư.</p>
+    </section>
+
+    <div id="error" class="alert hidden" role="alert"></div>
+
+    <!-- One entry per uploaded image -->
+    <section id="queue-section" class="hidden">
+      <div class="queue-toolbar">
+        <h2 id="queue-title">Kết quả</h2>
+        <button id="clear-btn" class="btn btn-secondary btn-sm">🗑 Xóa tất cả</button>
+      </div>
+      <div id="queue" class="queue"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Kết quả chỉ mang tính tham khảo: "nguồn gốc" là nơi có khả năng đăng ảnh đầu tiên, điểm AI là xác suất.
+  </footer>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

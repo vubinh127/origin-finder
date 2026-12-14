@@ -1,0 +1,17 @@
+{
+  "name": "image-origin-finder",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tìm nguồn gốc ảnh và kiểm tra ảnh do AI tạo",
+  "scripts": {
+    "dev": "node dev-server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@techstark/opencv-js": "^5.0.0-release.1",
+    "sharp": "^0.35.6"
+  }
+}
