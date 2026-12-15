@@ -1,8 +1,11 @@
+import { VERSION, NOTE } from './version.js';
+
 const MAX_DIMENSION = 1600;
 const MAX_B64_LENGTH = 3_800_000;
 const MAX_FILES_PER_BATCH = 5;
 const CONCURRENCY = 2;
-const CACHE_KEY = 'iof-cache-v5';
+// Each new version drops results saved by older ones (they may have missed what it now finds)
+const CACHE_KEY = `iof-cache-v${VERSION}`;
 const CACHE_TTL = 55 * 60 * 1000; // the temporary ImgBB image only lives for 1 hour
 
 const $ = (sel) => document.querySelector(sel);
@@ -11,6 +14,15 @@ const dropzone = $('#dropzone');
 const queueSection = $('#queue-section');
 const queueEl = $('#queue');
 const queueTitle = $('#queue-title');
+
+$('#version').textContent = `v${VERSION}${NOTE ? ' · ' + NOTE : ''}`;
+// Remove result caches left by older versions
+try {
+  for (let i = localStorage.length - 1; i >= 0; i--) {
+    const k = localStorage.key(i);
+    if (k?.startsWith('iof-cache-') && k !== CACHE_KEY) localStorage.removeItem(k);
+  }
+} catch { /* storage unavailable (private mode) */ }
 
 /** @type {Array<{id:number,file:File,hash?:string,status:string,node:HTMLElement,objectUrl:string}>} */
 const items = [];

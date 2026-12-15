@@ -304,12 +304,14 @@ async function serpPinterest(query, apiKey) {
 /** Ask Gemini (free tier) for a Pinterest-style text query describing the photo. */
 // flash-lite: ~1s and reliable in testing; the bigger flash model was often overloaded (503/timeouts)
 // Different photos are found by different kinds of queries (tested: a car-sunroof shot needed the
-// framing query, a street scene needed the place-name query), so ask for one of each kind.
-const GEMINI_PROMPT = `You help find where this exact photo was posted on Pinterest. Write 3 different short English Pinterest search queries (2-6 words each), in this order:
+// framing query, a street scene needed the place-name query, a lifestyle shot of a person in a
+// helicopter needed the "aesthetic" query), so ask for one of each kind.
+const GEMINI_PROMPT = `You help find where this exact photo was posted on Pinterest. Write 4 different short English Pinterest search queries (2-6 words each), in this order:
 1) the main subject + the most distinctive way the shot was taken, especially foreground framing (car sunroof, airplane window, through trees, mirror, hand holding something). Example: "eiffel tower through car sunroof"
-2) the specific place, landmark or area name + time of day + type of scene. Example: "KLCC night street", "shibuya crossing rain"
-3) the simplest popular query for the main subject. Example: "petronas towers night"
-Ignore any app UI, text overlays or phone status bar. Reply with JSON only: {"queries": ["...", "...", "..."]}`;
+2) a Pinterest "aesthetic" query: the activity or scene + "aesthetic", + "boy" or "girl" if one person is the subject. Example: "helicopter aesthetic boy", "paris cafe aesthetic", "beach sunset aesthetic girl"
+3) the specific place, landmark or area name + time of day + type of scene. Example: "KLCC night street", "shibuya crossing rain"
+4) the simplest popular query for the main subject. Example: "petronas towers night"
+Ignore any app UI, text overlays, stickers or phone status bar. Reply with JSON only: {"queries": ["...", "...", "...", "..."]}`;
 
 async function suggestQueriesWithGemini(imageBuffer) {
   const model = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';

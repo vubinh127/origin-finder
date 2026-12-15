@@ -310,6 +310,8 @@ details summary { cursor: pointer; font-weight: 600; min-height: 32px; }
   text-align: center;
 }
 
+.version { margin-top: 8px; font-size: .7rem; opacity: .7; }
+
 @media (min-width: 560px) {
   .thumb { width: 110px; height: 110px; }
 }
