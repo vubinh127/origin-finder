@@ -13,6 +13,7 @@ Có thể chọn tối đa 5 ảnh một lần (xử lý 2 ảnh song song); m�
    - upload ảnh tạm lên **ImgBB** (tự xóa sau 1 giờ) để có URL công khai
    - song song gọi **SerpApi Google Lens** (tìm ảnh trùng khớp) và **Sightengine genai** (xác suất AI)
    - chỉ giữ **ảnh chính xác**: nếu Lens không có kết quả trùng khớp, lấy thêm kết quả "visual" và so khớp điểm đặc trưng (ORB + RANSAC, [lib/match.js](lib/match.js)) để giữ lại các bản sao bị nén, cắt khác khung, ảnh chụp màn hình; ảnh chỉ trông giống bị loại
+   - vẫn không có: lật ảnh trái/phải rồi tìm lại bằng Lens (người đăng lại hay lật ảnh để né tìm kiếm ngược); việc so khớp luôn thử cả chiều lật, và chịu được ảnh bị chỉnh sửa một phần (thêm mũ, dây đeo…) vì chỉ cần phần còn lại khớp hình học. Tắt bằng `MIRROR_SEARCH=0`
    - vẫn không có: tìm trên **Pinterest** (SerpApi Pinterest, chỉ tìm theo chữ) bằng từ khóa do **Gemini** viết từ ảnh (nếu có `GEMINI_API_KEY`, free) hoặc đoán từ tiêu đề kết quả Lens, rồi so khớp từng pin → báo người đăng, ngày đăng
    - xếp hạng nguồn gốc: độ phân giải cao, ngày đăng sớm, trang gốc (Flickr, Unsplash, báo chí…) được ưu tiên; trang đăng lại (Pinterest, shop…) bị hạ điểm
 3. Hiển thị kết quả + nút tìm thủ công trên Google Lens / Bing / Yandex / TinEye (không tốn quota).
@@ -21,10 +22,10 @@ Tiết kiệm quota: cache theo hash ảnh (trình duyệt + server), giới h�
 
 | Dịch vụ | Gói free | Mỗi lần phân tích tốn |
 |---|---|---|
-| SerpApi | 250 lượt/tháng | 1 lượt nếu Lens thấy ngay; tối đa 3 (Lens + Lens visual + Pinterest) |
+| SerpApi | 250 lượt/tháng | 1 lượt nếu Lens thấy ngay; tối đa 3 + số từ khóa Pinterest (Lens + Lens visual + Lens ảnh lật + Pinterest, mặc định tối đa 3 từ khóa) |
 | Gemini (tùy chọn) | gói free của Google AI Studio | 1 request |
 | Sightengine | ~2.000 operations/tháng | 1 |
-| ImgBB | không giới hạn thực tế | 1 upload |
+| ImgBB | không giới hạn thực tế | 1 upload (2 nếu phải tìm bằng ảnh lật) |
 
 ## Chạy trên máy
 

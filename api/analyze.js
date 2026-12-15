@@ -7,6 +7,9 @@ import { prepare, compare, release } from '../lib/match.js';
 const DAILY_LIMIT = Number(process.env.DAILY_LIMIT_PER_IP || 15);
 // Pinterest queries tried per image when nothing else matched (1 SerpApi search each)
 const PINTEREST_MAX_QUERIES = Number(process.env.PINTEREST_MAX_QUERIES || 3);
+// When nothing matched, search Lens once more with the image flipped left-right:
+// reposters often mirror a photo so that reverse image search misses it (1 SerpApi search).
+const MIRROR_SEARCH = process.env.MIRROR_SEARCH !== '0';
 const MAX_B64_LENGTH = 4_000_000; // ~3MB of image data, below Vercel's 4.5MB body limit
 
 // In-memory only: resets when the instance restarts. Good enough to limit abuse on the free plan.
@@ -74,7 +77,7 @@ export default async function handler(req, res) {
 
   // 2) Run reverse search and AI check in parallel
   const [searchResult, aiResult] = await Promise.allSettled([
-    SERPAPI_KEY ? reverseSearch(imageUrl, SERPAPI_KEY, Buffer.from(b64, 'base64')) : Promise.reject(new Error('Chưa cấu hình SERPAPI_KEY')),
+    SERPAPI_KEY ? reverseSearch(imageUrl, SERPAPI_KEY, Buffer.from(b64, 'base64'), IMGBB_KEY) : Promise.reject(new Error('Chưa cấu hình SERPAPI_KEY')),
     SIGHTENGINE_USER && SIGHTENGINE_SECRET
       ? checkAI(imageUrl, SIGHTENGINE_USER, SIGHTENGINE_SECRET)
       : Promise.reject(new Error('Chưa cấu hình Sightengine')),
@@ -128,7 +131,7 @@ async function serpLens(imageUrl, apiKey, type) {
   return j;
 }
 
-async function reverseSearch(imageUrl, apiKey, sourceBuffer) {
+async function reverseSearch(imageUrl, apiKey, sourceBuffer, imgbbKey) {
   // Exact matches first: the best signal for finding the original
   const exactJson = await serpLens(imageUrl, apiKey, 'exact_matches');
   let exact = (exactJson.exact_matches || []).map((m) => normalizeMatch(m, true));
@@ -136,7 +139,9 @@ async function reverseSearch(imageUrl, apiKey, sourceBuffer) {
   let pinterestInfo = null;
   let visualJson = null;
   let sourcePrep = null;
-  const getPrep = async () => (sourcePrep ??= await prepare(sourceBuffer));
+  // mirror: also recognise candidates that are the left-right flipped version of the upload
+  const getPrep = async () => (sourcePrep ??= await prepare(sourceBuffer, { mirror: true }));
+  let mirrorInfo = null;
   // Free AI query suggestion, started early; only used if the Pinterest step runs.
   let geminiPromise = null;
   const getGeminiQueries = () => (geminiPromise ??= process.env.GEMINI_API_KEY
@@ -152,6 +157,26 @@ async function reverseSearch(imageUrl, apiKey, sourceBuffer) {
       visualJson = await serpLens(imageUrl, apiKey);
       const visual = (visualJson.visual_matches || []).slice(0, 20).map((m) => normalizeMatch(m, false)).filter((m) => m.link);
       exact = await keepSamePhoto(await getPrep(), visual);
+    }
+
+    // Still nothing: the upload may be a mirrored repost. Search with the flipped image;
+    // its visual matches are verified like above (the original then matches as "mirrored").
+    if (exact.length === 0 && MIRROR_SEARCH) {
+      mirrorInfo = { ok: true };
+      try {
+        const flipped = await sharp(sourceBuffer).flop().jpeg({ quality: 90 }).toBuffer();
+        const flippedUrl = await uploadToImgBB(flipped.toString('base64'), imgbbKey);
+        const mirrorJson = await serpLens(flippedUrl, apiKey);
+        const candidates = [...(mirrorJson.exact_matches || []), ...(mirrorJson.visual_matches || []).slice(0, 20)]
+          .map((m) => normalizeMatch(m, false)).filter((m) => m.link);
+        exact = await keepSamePhoto(await getPrep(), candidates);
+        mirrorInfo.found = exact.length;
+        // Better Pinterest fallback query if Lens on the original orientation had nothing useful
+        if (exact.length === 0 && !queryFromLens(visualJson)) visualJson = mirrorJson;
+      } catch (err) {
+        mirrorInfo = { ok: false, error: err.message };
+        if (/hết lượt/.test(err.message)) throw err;
+      }
     }
 
     // Pinterest step: when nothing was found, or when Lens only found Pinterest topic/board pages
@@ -192,6 +217,7 @@ async function reverseSearch(imageUrl, apiKey, sourceBuffer) {
     exact: exact.slice(0, 20),
     bestSource: exact[0] || null,
     pinterest: pinterestInfo,
+    mirror: mirrorInfo,
   };
 }
 
@@ -231,6 +257,8 @@ async function keepSamePhoto(sourcePrep, candidates) {
       if (r.same) {
         candidates[i].nearDuplicate = true;
         candidates[i].matchScore = r.inliers;
+        // The found copy is the flipped version of the upload: the upload was mirrored
+        if (r.mirrored) candidates[i].mirrored = true;
         kept.push(candidates[i]);
       }
     } catch { /* unreadable image: skip */ } finally {

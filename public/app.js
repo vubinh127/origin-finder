@@ -323,9 +323,12 @@ function computeVerdict(data, meta) {
   const score = ai?.ok ? ai.score : null;
   const aiHigh = meta.aiFlag || (score != null && score >= 0.7);
 
+  const flipNote = exact.some((m) => m.mirrored)
+    ? ' Ảnh bạn tải lên đã bị lật ngược trái/phải so với ảnh gốc (có thể đã bị chỉnh sửa thêm), nên các công cụ tìm ảnh thông thường dễ bỏ sót.'
+    : '';
   if (best?.platform === 'pinterest') {
     const who = best.pinner ? `${best.pinner.name || best.pinner.username} (@${best.pinner.username})` : 'một người dùng';
-    return { color: 'green', short: `Cười nổ lz ảnh có trên Pinterest · @${best.pinner?.username || '?'}`, title: 'Ảnh này đã được đăng trên Pinterest', text: `Đăng bởi ${who}${best.date ? ` ngày ${formatDate(best.date)}` : ''}. Ảnh trên Pinterest có thể bị cắt khác khung nhưng là cùng một bức ảnh.` };
+    return { color: 'green', short: `Cười nổ lz ảnh có trên Pinterest · @${best.pinner?.username || '?'}`, title: 'Ảnh này đã được đăng trên Pinterest', text: `Đăng bởi ${who}${best.date ? ` ngày ${formatDate(best.date)}` : ''}. Ảnh trên Pinterest có thể bị cắt khác khung nhưng là cùng một bức ảnh.${flipNote}` };
   }
   if (best) {
     const groups = platformGroups(exact);
@@ -334,7 +337,7 @@ function computeVerdict(data, meta) {
       color: 'green',
       short: `Đã được đăng: ${names.slice(0, 3).join(', ')}${names.length > 3 ? '…' : ''}`,
       title: 'Ảnh này đã được người khác đăng',
-      text: `Ảnh xuất hiện trên ${exact.length} trang: ${groups.map(describeGroup).join('; ')}.`,
+      text: `Ảnh xuất hiện trên ${exact.length} trang: ${groups.map(describeGroup).join('; ')}.${flipNote}`,
     };
   }
   if (!search?.ok) {
@@ -382,7 +385,7 @@ function renderResults(data, meta, v) {
   if (best) {
     cards.push(el('div', { class: 'card' },
       el('h3', { class: 'section-title' }, best.platform === 'pinterest' ? '📍 Pin trên Pinterest' : '📍 Nơi đăng khả dĩ nhất',
-        el('span', { class: 'badge' }, best.pinterestKind === 'page' ? 'Trang chủ đề Pinterest' : best.nearDuplicate ? 'Gần như trùng khớp' : 'Trùng khớp')),
+        el('span', { class: 'badge' }, best.pinterestKind === 'page' ? 'Trang chủ đề Pinterest' : best.mirrored ? 'Trùng khớp khi lật ảnh' : best.nearDuplicate ? 'Gần như trùng khớp' : 'Trùng khớp')),
       el('div', { class: 'source-best' },
         best.thumbnail && el('img', { class: 'thumb', src: best.thumbnail, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }),
         el('div', { class: 'source-info' },
@@ -462,6 +465,7 @@ function matchList(items) {
 
 function metaLine(m) {
   const parts = [];
+  if (m.mirrored) parts.push('Ảnh của bạn là bản lật ngược của ảnh này');
   if (m.width && m.height) parts.push(`${m.width}×${m.height}px`);
   if (m.date) parts.push(`Ngày đăng: ${formatDate(m.date)}`);
   return parts.join(' · ');
