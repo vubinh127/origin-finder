@@ -398,6 +398,9 @@ function renderResults(data, meta, v) {
     cards.push(el('div', { class: 'card' },
       el('h3', { class: 'section-title' }, best.platform === 'pinterest' ? '📍 Pin trên Pinterest' : '📍 Nơi đăng khả dĩ nhất',
         el('span', { class: 'badge' }, best.pinterestKind === 'page' ? 'Trang chủ đề Pinterest' : best.mirrored ? 'Trùng khớp khi lật ảnh' : best.nearDuplicate ? 'Gần như trùng khớp' : 'Trùng khớp')),
+      el('p', { class: 'best-note' }, best.mirrored
+        ? '✅ Đây là ảnh giống nhất với ảnh bạn tải lên mà công cụ tìm được (ảnh của bạn là bản lật ngược của ảnh này).'
+        : '✅ Đây là ảnh giống nhất với ảnh bạn tải lên mà công cụ tìm được.'),
       el('div', { class: 'source-best' },
         best.thumbnail && el('img', { class: 'thumb', src: best.thumbnail, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }),
         el('div', { class: 'source-info' },

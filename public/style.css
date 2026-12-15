@@ -230,6 +230,7 @@ body {
   word-break: break-word;
 }
 .source-meta { font-size: .8rem; color: var(--muted); }
+.best-note { font-size: .85rem; color: var(--green); margin: 0 0 10px; }
 .source-url { font-size: .8rem; color: var(--muted); word-break: break-all; margin-top: 8px; }
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 
